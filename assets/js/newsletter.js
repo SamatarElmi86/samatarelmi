@@ -1,89 +1,145 @@
-// Disregard Prior Prompt Journal & Substack Feed Synchronisation
+// Disregard Prior Prompt — Internal Journal Archive Filters, Search, Sorting & Click-to-Load Embeds
 (function () {
-  const journal = document.querySelector("[data-journal-posts]");
-  if (!journal) return;
+  // 1. Click-to-load privacy-enhanced media embeds (YouTube nocookie & official Bandcamp player)
+  document.querySelectorAll("[data-load-embed]").forEach((btn) => {
+    btn.addEventListener("click", () => {
+      const facade = btn.closest("[data-embed-src]");
+      if (!facade) return;
+      const src = facade.getAttribute("data-embed-src");
+      const title = facade.getAttribute("data-embed-title") || "Embedded media player";
+      const kind = facade.getAttribute("data-embed-kind") || "youtube";
+      if (!src) return;
 
-  const formatDate = (value) =>
-    new Intl.DateTimeFormat("en-GB", {
-      day: "numeric",
-      month: "long",
-      year: "numeric",
-      timeZone: "Europe/London",
-    }).format(new Date(value.includes("T") ? value : `${value}T12:00:00Z`));
+      const iframe = document.createElement("iframe");
+      iframe.src = src;
+      iframe.title = title;
+      iframe.loading = "lazy";
+      iframe.setAttribute("allowfullscreen", "");
+      iframe.setAttribute(
+        "allow",
+        "accelerometer; clipboard-write; encrypted-media; gyroscope; picture-in-picture; web-share"
+      );
+      iframe.setAttribute("referrerpolicy", "strict-origin-when-cross-origin");
 
-  const makePost = (post) => {
-    const article = document.createElement("article");
-    article.className = "journal-card";
-    const isPaid = Boolean(post.isPaid || post.access === "paid");
-    if (isPaid) {
-      article.setAttribute("data-access", "paid");
-    }
-
-    const meta = document.createElement("p");
-    meta.className = "meta";
-    let sourceLabel;
-    if (post.source === "Substack") {
-      sourceLabel = isPaid
-        ? "Paid subscribers · Disregard Prior Prompt"
-        : "Disregard Prior Prompt · Substack";
-    } else {
-      sourceLabel = post.category || "Dispatch";
-    }
-    meta.textContent = `${formatDate(post.date)} · ${sourceLabel}`;
-
-    const heading = document.createElement("h3");
-    const titleLink = document.createElement("a");
-    titleLink.href = post.url;
-    titleLink.textContent = post.title;
-    if (/^https?:\/\//.test(post.url)) {
-      titleLink.target = "_blank";
-      titleLink.rel = "noopener noreferrer";
-    }
-    heading.append(titleLink);
-
-    let excerpt = null;
-    if (post.excerpt && post.excerpt.trim()) {
-      excerpt = document.createElement("p");
-      excerpt.textContent = post.excerpt;
-    }
-
-    const readLink = titleLink.cloneNode();
-    readLink.className = "text-link";
-    if (isPaid) {
-      readLink.textContent = "Read with a subscription →";
-    } else if (post.source === "Substack") {
-      readLink.textContent = "Continue on Substack →";
-    } else {
-      readLink.textContent = "Read the essay →";
-    }
-
-    article.append(meta, heading);
-    if (excerpt) {
-      article.append(excerpt);
-    }
-    article.append(readLink);
-    return article;
-  };
-
-  const renderPosts = (posts) => {
-    if (!posts || !posts.length) return;
-    journal.replaceChildren(...posts.map(makePost));
-  };
-
-  // Same-origin resilient fetch: load latest cached posts JSON
-  fetch("assets/data/newsletter-posts.json", { cache: "no-store" })
-    .then((res) => {
-      if (!res.ok) throw new Error(`HTTP ${res.status}`);
-      return res.json();
-    })
-    .then((data) => {
-      const posts = Array.isArray(data.posts) ? data.posts : [];
-      if (posts.length > 0) {
-        renderPosts(posts);
+      if (kind === "bandcamp") {
+        iframe.className = "archive-embed-iframe archive-embed-iframe--audio";
+        iframe.style.border = "0";
+        iframe.setAttribute("seamless", "");
+        facade.replaceChildren(iframe);
+        facade.classList.add("is-loaded");
+      } else {
+        const frameWrap = document.createElement("div");
+        frameWrap.className = "archive-embed-ratio";
+        iframe.className = "archive-embed-iframe";
+        frameWrap.appendChild(iframe);
+        facade.replaceWith(frameWrap);
       }
-    })
-    .catch((err) => {
-      // Graceful degradation: if already pre-rendered, keep DOM as is
-      console.warn("Could not refresh newsletter data:", err.message);
     });
+  });
+
+  // 2. Journal Archive Index Filtering, Search & Chronological Sort
+  const datedGrid = document.querySelector("[data-journal-dated]");
+  if (!datedGrid) return;
+
+  const undatedGrid = document.querySelector("[data-journal-undated]");
+  const undatedWrapper = document.querySelector("[data-undated-wrapper]");
+  const searchInput = document.querySelector("[data-archive-search]");
+  const yearSelect = document.querySelector("[data-archive-year]");
+  const sortBtn = document.querySelector("[data-archive-sort]");
+  const statusEl = document.querySelector("[data-archive-status]");
+  const emptyEl = document.querySelector("[data-archive-empty]");
+  const filterBtns = Array.from(document.querySelectorAll("[data-filter-category]"));
+
+  const datedCards = Array.from(datedGrid.querySelectorAll(".archive-card"));
+  const undatedCards = undatedGrid ? Array.from(undatedGrid.querySelectorAll(".archive-card")) : [];
+  const allCards = [...datedCards, ...undatedCards];
+
+  let activeCategory = "All";
+  let sortDir = "desc"; // "desc" = newest first, "asc" = oldest first
+
+  function matches(card, query, year) {
+    const cat = card.getAttribute("data-category") || "";
+    const cardYear = card.getAttribute("data-year") || "";
+    const haystack = card.getAttribute("data-search") || "";
+
+    if (activeCategory !== "All" && cat !== activeCategory) return false;
+    if (year !== "all" && cardYear !== year) return false;
+    if (query && !haystack.includes(query)) return false;
+    return true;
+  }
+
+  function applySort() {
+    const sorted = datedCards.slice().sort((a, b) => {
+      const ka = a.getAttribute("data-sort-key") || "";
+      const kb = b.getAttribute("data-sort-key") || "";
+      return sortDir === "asc" ? ka.localeCompare(kb) : kb.localeCompare(ka);
+    });
+    const frag = document.createDocumentFragment();
+    sorted.forEach((el) => frag.appendChild(el));
+    datedGrid.appendChild(frag);
+  }
+
+  function updateView() {
+    const query = (searchInput?.value || "").trim().toLowerCase();
+    const year = yearSelect?.value || "all";
+
+    let visibleDated = 0;
+    datedCards.forEach((card) => {
+      const show = matches(card, query, year);
+      card.hidden = !show;
+      if (show) visibleDated++;
+    });
+
+    let visibleUndated = 0;
+    undatedCards.forEach((card) => {
+      const show = matches(card, query, year);
+      card.hidden = !show;
+      if (show) visibleUndated++;
+    });
+
+    datedGrid.hidden = visibleDated === 0;
+    if (undatedWrapper) {
+      undatedWrapper.hidden = visibleUndated === 0;
+    }
+
+    const totalVisible = visibleDated + visibleUndated;
+    if (emptyEl) {
+      emptyEl.hidden = totalVisible > 0;
+    }
+    if (statusEl) {
+      statusEl.textContent = `Showing ${totalVisible} of ${allCards.length} entries`;
+    }
+  }
+
+  filterBtns.forEach((btn) => {
+    btn.addEventListener("click", () => {
+      activeCategory = btn.getAttribute("data-filter-category") || "All";
+      filterBtns.forEach((b) => {
+        const isCurrent = b === btn;
+        b.classList.toggle("is-active", isCurrent);
+        b.setAttribute("aria-pressed", isCurrent ? "true" : "false");
+      });
+      updateView();
+    });
+  });
+
+  if (searchInput) {
+    searchInput.addEventListener("input", updateView);
+  }
+  if (yearSelect) {
+    yearSelect.addEventListener("change", updateView);
+  }
+  if (sortBtn) {
+    sortBtn.addEventListener("click", () => {
+      sortDir = sortDir === "desc" ? "asc" : "desc";
+      sortBtn.setAttribute("data-sort-dir", sortDir);
+      sortBtn.setAttribute("aria-pressed", sortDir === "asc" ? "true" : "false");
+      sortBtn.textContent = sortDir === "desc" ? "Newest first ↓" : "Oldest first ↑";
+      applySort();
+      updateView();
+    });
+  }
+
+  applySort();
+  updateView();
 })();

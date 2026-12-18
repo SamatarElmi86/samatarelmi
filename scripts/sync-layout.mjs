@@ -122,7 +122,6 @@ function getCanonicalFooter(prefix = "") {
           <ul class="footer-links">
             <li><a href="https://knomadspock.bandcamp.com/" target="_blank" rel="noopener noreferrer">Bandcamp</a></li>
             <li><a href="${prefix}newsletter.html">Disregard Prior Prompt journal</a></li>
-            <li><a href="https://samatarelmi.substack.com/" target="_blank" rel="noopener noreferrer">Substack</a></li>
             <li><a href="${prefix}contact.html#social-media">Why I’m not on social media</a></li>
           </ul>
         </div>
@@ -158,7 +157,7 @@ for (const page of pages) {
   if (footerRegex.test(html)) {
     html = html.replace(footerRegex, footer);
   }
-  html = html.replace(/site\.css\?v=[a-zA-Z0-9_]+/g, "site.css?v=20261116_poetry_theatre");
+  html = html.replace(/site\.css\?v=[a-zA-Z0-9_]+/g, "site.css?v=20261218_journal_archive");
 
   fs.writeFileSync(fullPath, html, "utf-8");
   updated++;

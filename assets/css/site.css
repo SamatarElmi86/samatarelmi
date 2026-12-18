@@ -4525,3 +4525,493 @@ body.menu-open .sound-toggle { display: none !important; }
     grid-template-columns: 1fr;
   }
 }
+
+/* ==========================================================================
+   Journal Archive (Disregard Prior Prompt) — Index, Filters & Entry Pages
+   ========================================================================== */
+.sr-only {
+  position: absolute;
+  width: 1px;
+  height: 1px;
+  padding: 0;
+  margin: -1px;
+  overflow: hidden;
+  clip: rect(0, 0, 0, 0);
+  white-space: nowrap;
+  border: 0;
+}
+
+.archive-controls {
+  margin-bottom: clamp(2rem, 4vw, 3rem);
+  padding-bottom: 1.5rem;
+  border-bottom: 1px solid var(--line);
+  display: flex;
+  flex-direction: column;
+  gap: 1.15rem;
+}
+
+.archive-controls__row {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 0.85rem;
+  align-items: center;
+  justify-content: space-between;
+}
+
+.archive-search-wrap {
+  flex: 1 1 280px;
+  min-width: 0;
+}
+
+.archive-search {
+  width: 100%;
+  padding: 0.72rem 1rem;
+  border: 1px solid var(--line);
+  background: var(--white);
+  color: var(--ink);
+  font-family: var(--sans);
+  font-size: 0.92rem;
+  line-height: 1.4;
+  border-radius: 2px;
+}
+
+.archive-search:focus {
+  outline: 2px solid var(--gold);
+  outline-offset: 1px;
+  border-color: var(--gold);
+}
+
+.archive-controls__selects {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 0.65rem;
+  align-items: center;
+}
+
+.archive-select,
+.archive-sort-btn {
+  padding: 0.7rem 0.95rem;
+  border: 1px solid var(--line);
+  background: var(--paper);
+  color: var(--ink);
+  font-family: var(--sans);
+  font-size: 0.82rem;
+  font-weight: 600;
+  letter-spacing: 0.02em;
+  border-radius: 2px;
+  cursor: pointer;
+}
+
+.archive-sort-btn:hover,
+.archive-select:hover {
+  border-color: var(--ink);
+}
+
+.archive-sort-btn[aria-pressed="true"] {
+  background: var(--ink);
+  color: var(--white);
+  border-color: var(--ink);
+}
+
+.archive-filter-bar {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 0.45rem;
+}
+
+.archive-filter-btn {
+  padding: 0.48rem 0.85rem;
+  border: 1px solid var(--line);
+  background: transparent;
+  color: var(--ink-secondary);
+  font-family: var(--sans);
+  font-size: 0.78rem;
+  font-weight: 560;
+  line-height: 1.25;
+  border-radius: 2px;
+  cursor: pointer;
+  transition: background 0.16s ease, color 0.16s ease, border-color 0.16s ease;
+}
+
+.archive-filter-btn:hover {
+  border-color: var(--ink);
+  color: var(--ink);
+}
+
+.archive-filter-btn.is-active {
+  background: var(--ink);
+  border-color: var(--ink);
+  color: var(--white);
+}
+
+.archive-status {
+  margin: 0;
+  font-family: var(--sans);
+  font-size: 0.8rem;
+  color: var(--muted);
+}
+
+.archive-grid {
+  border: 1px solid var(--line);
+}
+
+.archive-card {
+  min-height: 20rem;
+  justify-content: flex-start;
+  gap: 0.65rem;
+}
+
+.archive-card[hidden] {
+  display: none !important;
+}
+
+.archive-card:only-child {
+  display: flex;
+  min-height: 18rem;
+}
+
+.archive-card__top {
+  width: 100%;
+  display: flex;
+  align-items: flex-start;
+  justify-content: space-between;
+  gap: 0.65rem;
+}
+
+.archive-card__top .meta {
+  margin: 0;
+  font-size: 0.72rem;
+}
+
+.journal-card__tag {
+  flex-shrink: 0;
+  padding: 0.18rem 0.45rem;
+  border: 1px solid var(--gold);
+  color: var(--gold);
+  font-family: var(--sans);
+  font-size: 0.65rem;
+  font-weight: 700;
+  letter-spacing: 0.08em;
+  text-transform: uppercase;
+  border-radius: 2px;
+}
+
+.archive-card h3 {
+  margin: 0.15rem 0 0;
+  font-size: clamp(1.3rem, 2.2vw, 1.6rem);
+  line-height: 1.22;
+}
+
+.archive-card__outlet {
+  margin: 0;
+  font-family: var(--sans);
+  font-size: 0.78rem;
+  font-weight: 600;
+  color: var(--ink-secondary);
+}
+
+.archive-card__desc {
+  margin: 0.15rem 0 0;
+  font-size: 0.92rem;
+  line-height: 1.55;
+  color: var(--muted);
+}
+
+.archive-card__actions {
+  margin-top: auto;
+  padding-top: 1rem;
+  width: 100%;
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  justify-content: space-between;
+  gap: 0.65rem 1rem;
+}
+
+.archive-card__actions .text-link {
+  margin-top: 0;
+}
+
+.archive-card__ext {
+  font-family: var(--sans);
+  font-size: 0.78rem;
+  color: var(--muted);
+  text-decoration: underline;
+  text-underline-offset: 0.2em;
+}
+
+.archive-card__ext:hover {
+  color: var(--ink);
+}
+
+.archive-undated-section {
+  margin-top: clamp(2.5rem, 5vw, 4rem);
+}
+
+.archive-undated-heading {
+  margin: 0 0 1.25rem;
+  font-family: var(--serif);
+  font-size: clamp(1.5rem, 2.8vw, 2.1rem);
+  font-weight: 400;
+  color: var(--ink);
+}
+
+.archive-empty {
+  padding: 2.5rem 1.5rem;
+  border: 1px solid var(--line);
+  background: var(--paper);
+  text-align: center;
+  font-family: var(--sans);
+  color: var(--muted);
+}
+
+/* Individual Journal Archive Entry Pages */
+.archive-entry-outlet {
+  margin: 0.75rem 0 0;
+  font-family: var(--sans);
+  font-size: 0.95rem;
+  font-weight: 600;
+  color: var(--ink-secondary);
+}
+
+.archive-entry-kind {
+  font-weight: 400;
+  color: var(--muted);
+}
+
+.archive-entry-layout {
+  display: grid;
+  grid-template-columns: minmax(0, 1.8fr) minmax(240px, 0.75fr);
+  gap: clamp(2rem, 5vw, 4.5rem);
+  align-items: start;
+}
+
+.archive-entry-main {
+  min-width: 0;
+}
+
+.archive-entry-sidebar {
+  border-top: 2px solid var(--ink);
+  padding-top: 1.25rem;
+}
+
+.archive-dl {
+  margin: 0;
+  display: grid;
+  gap: 0.2rem;
+}
+
+.archive-dl dt {
+  margin-top: 0.85rem;
+  font-family: var(--sans);
+  font-size: 0.68rem;
+  font-weight: 700;
+  letter-spacing: 0.1em;
+  text-transform: uppercase;
+  color: var(--muted);
+}
+
+.archive-dl dt:first-child {
+  margin-top: 0;
+}
+
+.archive-dl dd {
+  margin: 0;
+  font-family: var(--sans);
+  font-size: 0.92rem;
+  line-height: 1.45;
+  color: var(--ink);
+}
+
+.archive-future-note {
+  margin: 1.25rem 0;
+  padding: 0.95rem 1.15rem;
+  border-left: 3px solid var(--gold);
+  background: var(--paper);
+  font-size: 0.92rem;
+}
+
+.archive-media {
+  margin: 2rem 0;
+}
+
+.archive-embed-facade {
+  border: 1px solid var(--line);
+  background: var(--ink);
+  color: var(--white);
+  aspect-ratio: 16 / 9;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  text-align: center;
+  padding: clamp(1.25rem, 3.5vw, 2.5rem);
+}
+
+.archive-embed-facade--audio {
+  aspect-ratio: auto;
+  min-height: 120px;
+}
+
+.archive-embed-facade--audio.is-loaded {
+  padding: 0;
+  background: transparent;
+  border: 0;
+}
+
+.archive-embed-facade__inner {
+  max-width: 440px;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: 0.6rem;
+}
+
+.archive-embed-facade__eyebrow {
+  font-family: var(--sans);
+  font-size: 0.68rem;
+  font-weight: 700;
+  letter-spacing: 0.11em;
+  text-transform: uppercase;
+  color: var(--gold-bright);
+}
+
+.archive-embed-facade__title {
+  margin: 0;
+  font-family: var(--serif);
+  font-size: clamp(1.2rem, 2.4vw, 1.55rem);
+  line-height: 1.25;
+  color: var(--white);
+}
+
+.archive-embed-facade__note {
+  margin: 0;
+  font-family: var(--sans);
+  font-size: 0.84rem;
+  line-height: 1.5;
+  color: rgba(255, 253, 248, 0.78);
+}
+
+.archive-embed-load-btn {
+  margin-top: 0.5rem;
+  background: var(--gold-bright);
+  color: var(--ink);
+  border-color: var(--gold-bright);
+}
+
+.archive-embed-load-btn:hover {
+  background: var(--white);
+  border-color: var(--white);
+}
+
+.archive-embed-ratio {
+  position: relative;
+  width: 100%;
+  aspect-ratio: 16 / 9;
+  background: var(--ink);
+}
+
+.archive-embed-iframe {
+  width: 100%;
+  height: 100%;
+  border: 0;
+  display: block;
+}
+
+.archive-embed-iframe--audio {
+  height: 120px;
+  max-width: 700px;
+}
+
+.archive-media__fallback {
+  margin: 0.65rem 0 0;
+  font-family: var(--sans);
+  font-size: 0.84rem;
+  color: var(--muted);
+}
+
+.archive-listen-card {
+  margin: 2rem 0;
+  padding: clamp(1.35rem, 3vw, 2rem);
+  border: 1px solid var(--line);
+  background: var(--paper);
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  justify-content: space-between;
+  gap: 1.25rem;
+}
+
+.archive-listen-card__meta {
+  flex: 1 1 280px;
+}
+
+.archive-listen-card__meta h2 {
+  margin: 0.35rem 0 0.45rem;
+  font-family: var(--serif);
+  font-size: 1.45rem;
+}
+
+.archive-listen-card__meta p {
+  margin: 0;
+  font-size: 0.9rem;
+  color: var(--muted);
+}
+
+.archive-timestamps {
+  list-style: none;
+  margin: 1rem 0 0;
+  padding: 0;
+  display: flex;
+  flex-direction: column;
+  gap: 0.45rem;
+  font-family: var(--sans);
+  font-size: 0.88rem;
+}
+
+.archive-timestamp-badge {
+  display: inline-block;
+  margin-right: 0.5rem;
+  padding: 0.14rem 0.42rem;
+  background: var(--ink);
+  color: var(--gold-bright);
+  font-variant-numeric: tabular-nums;
+  font-size: 0.78rem;
+  font-weight: 700;
+  border-radius: 2px;
+}
+
+.archive-entry-actions {
+  margin-top: 2rem;
+}
+
+.archive-secondary-links {
+  margin-top: 2.25rem;
+  padding-top: 1.5rem;
+  border-top: 1px solid var(--line);
+}
+
+.archive-subhead {
+  margin: 0 0 0.85rem;
+  font-family: var(--sans);
+  font-size: 0.74rem;
+  font-weight: 700;
+  letter-spacing: 0.1em;
+  text-transform: uppercase;
+  color: var(--muted);
+}
+
+.archive-secondary-links ul {
+  margin: 0;
+  padding-left: 1.15rem;
+  display: grid;
+  gap: 0.45rem;
+}
+
+@media (max-width: 900px) {
+  .archive-entry-layout {
+    grid-template-columns: 1fr;
+  }
+  .archive-card {
+    min-height: 0;
+  }
+}
