@@ -2,8 +2,8 @@
 
 (function () {
   // --- 1. Dynamic Year in Footer ---
-  document.querySelectorAll("[data-year]").forEach((node) => {
-    node.textContent = new Date().getFullYear();
+  document.querySelectorAll("footer span[data-year]").forEach((node) => {
+    node.textContent = String(new Date().getFullYear());
   });
 
   // --- 2. Canonical Accessible Navigation Disclosures ---
