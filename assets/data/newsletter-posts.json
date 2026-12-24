@@ -1,6 +1,32 @@
 {
-  "total": 106,
+  "total": 107,
   "posts": [
+    {
+      "id": "155",
+      "slug": "2027-the-coraniaid-bbc-radio-4-short-works",
+      "url": "journal/2027-the-coraniaid-bbc-radio-4-short-works.html",
+      "title": "Short Works: The Coraniaid",
+      "publication": "BBC Radio 4",
+      "date": "2027-01-08",
+      "year": "2027",
+      "datePrecision": "day",
+      "dateDisplay": "8 January 2027, 15:45–16:00 GMT",
+      "dateType": "broadcast",
+      "category": "Radio & playlists",
+      "sourceKind": "commission",
+      "artistAliases": [
+        "Samatar Elmi"
+      ],
+      "description": "Original short fiction commissioned for BBC Radio 4’s Short Works, read by Dean Rehman: a dark, poetic story about loss, languages, memory, migration, Dhegdeer and the Queen of Winter.",
+      "sourceUrl": "https://www.bbc.co.uk/programmes/m003692r",
+      "actionLabel": "View on BBC Radio 4 ↗",
+      "additionalLinks": [],
+      "embedType": "none",
+      "embedUrl": null,
+      "startSeconds": null,
+      "highlights": [],
+      "isFutureEvent": true
+    },
     {
       "id": "137",
       "slug": "2026-26-poems-for-cash-samatar-elmi-and-sam-telford-kulvert",
