@@ -1,6 +1,6 @@
 {
   "tour": "2026 UK Tour",
-  "updated": "2026-11-16T17:30:00Z",
+  "updated": "2026-12-24T10:15:00Z",
   "events": [
     {
       "id": "2026-02-27-kertecz-34",
@@ -372,6 +372,18 @@
       "venue": "Mason & Fifth, Westbourne Park",
       "city": "London",
       "details": "Sets from Roger Robinson and Samatar Elmi starting at 5:00 PM\nMason & Fifth, Westbourne Park · London",
+      "url": ""
+    },
+    {
+      "id": "2026-12-11-youthful-poet-dreams-bristol",
+      "date": "2026-12-11",
+      "dateDisplay": "11 December 2026, 5:30 PM – 7:30 PM",
+      "datetime": "2026-12-11T17:30:00+00:00",
+      "title": "Youthful Poet Dreams Charity Fundraiser",
+      "type": "Poetry reading",
+      "venue": "St George Bowls and Social Club, St George Park",
+      "city": "Bristol",
+      "details": "Kulvert Books anthology pamphlet launch in aid of Doctors Without Borders · with Dan Eltringham, Fran Pope and others · book stall\nSt George Bowls and Social Club, St George Park · Bristol",
       "url": ""
     }
   ]
